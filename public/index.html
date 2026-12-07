@@ -21,7 +21,8 @@
     <section aria-labelledby="alat-h">
       <div class="bar">
         <h2 id="alat-h">Alat di lab</h2>
-        <div>
+        <div class="bar-controls">
+          <button type="button" id="btn-add-item" hidden>+ Tambah alat</button>
           <label for="category" class="sr">Filter kategori</label>
           <select id="category"><option value="">Semua kategori</option></select>
         </div>
@@ -37,6 +38,7 @@
           <thead>
             <tr>
               <th scope="col">Alat</th>
+              <th scope="col" id="th-borrower" hidden>Peminjam</th>
               <th scope="col">Tanggal pinjam</th>
               <th scope="col">Batas kembali</th>
               <th scope="col">Status</th>
@@ -49,6 +51,7 @@
     </section>
   </main>
 
+  <!-- Dialog Pinjam Alat -->
   <dialog id="dlg" aria-labelledby="dlg-title">
     <form id="loan-form" novalidate>
       <h3 id="dlg-title"></h3>
@@ -60,6 +63,33 @@
       <div class="actions">
         <button type="button" id="cancel" class="ghost">Batal</button>
         <button type="submit">Pinjam alat</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog Admin: Tambah / Edit Alat -->
+  <dialog id="item-dlg" aria-labelledby="item-dlg-title">
+    <form id="item-form" novalidate>
+      <h3 id="item-dlg-title">Tambah alat</h3>
+      <label for="item-name">Nama alat</label>
+      <input type="text" id="item-name" required placeholder="Contoh: Oscilloscope">
+
+      <label for="item-category">Kategori</label>
+      <input type="text" id="item-category" required placeholder="Contoh: Elektronika">
+
+      <label for="item-location">Lokasi penyimpanan</label>
+      <input type="text" id="item-location" placeholder="Contoh: Lab Elektronika">
+
+      <label for="item-qty">Jumlah total stok</label>
+      <input type="number" id="item-qty" min="1" value="1" required>
+
+      <label for="item-image">URL Foto (opsional, https://)</label>
+      <input type="url" id="item-image" placeholder="https://...">
+
+      <p class="err" id="item-err" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="item-cancel" class="ghost">Batal</button>
+        <button type="submit">Simpan</button>
       </div>
     </form>
   </dialog>
