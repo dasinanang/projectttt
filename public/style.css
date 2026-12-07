@@ -44,17 +44,13 @@ h3 { font-size: 1rem; }
 
 main { max-width: 1040px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 2rem; }
 .bar { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; margin-bottom: .9rem; }
+.bar-controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 
 select, input, textarea {
   font: inherit; color: inherit; background: var(--surface);
   border: 1px solid #8a9ba3; border-radius: 6px; padding: .5rem .6rem; min-height: 44px;
 }
 textarea { width: 100%; resize: vertical; }
-.who select,
-.who select option {
-  color: var(--ink);
-  background: var(--surface);
-}
 
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .card {
@@ -70,7 +66,9 @@ textarea { width: 100%; resize: vertical; }
 .meta { margin: 0; color: var(--muted); font-size: .9rem; }
 .stock { margin: 0; font-weight: 600; color: var(--accent); }
 .stock.none { color: var(--bad); }
-.card button { margin-top: auto; }
+.card-actions { display: grid; gap: .4rem; margin-top: auto; padding-top: .4rem; }
+.admin-row { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.admin-row button { min-height: 38px; padding: .35rem .6rem; font-size: .9rem; }
 
 button {
   font: inherit; font-weight: 600; min-height: 44px; padding: .5rem 1rem; border-radius: 6px;
@@ -97,14 +95,14 @@ td.actions button { min-height: 40px; padding: .3rem .8rem; }
 
 dialog { border: 0; border-radius: 10px; padding: 1.25rem; width: min(92vw, 420px); }
 dialog::backdrop { background: rgba(20, 35, 43, .55); }
-dialog form { display: grid; gap: .6rem; }
+dialog form { display: grid; gap: .55rem; }
 dialog .actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: .4rem; }
 .err { color: var(--bad); margin: 0; min-height: 1.2em; font-size: .9rem; }
 
 #toast {
   position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%);
   max-width: 92vw; padding: .7rem 1rem; border-radius: 8px; font-weight: 600;
-  background: var(--ink); color: #fff; opacity: 0; pointer-events: none;
+  background: var(--ink); color: #fff; opacity: 0; pointer-events: none; z-index: 20;
 }
 #toast.show { opacity: 1; }
 #toast.error { background: var(--bad); }
