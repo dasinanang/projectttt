@@ -1,5 +1,8 @@
 {
   "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/loans/:id", "destination": "/api/loans?id=:id" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
