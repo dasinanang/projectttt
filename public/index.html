@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peminjaman Alat Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#alat">Lewati ke daftar alat</a>
+
+  <header class="top">
+    <h1>Peminjaman Alat Lab</h1>
+    <div class="who">
+      <label for="user">Meminjam sebagai</label>
+      <select id="user"></select>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="alat-h">
+      <div class="bar">
+        <h2 id="alat-h">Alat di lab</h2>
+        <div>
+          <label for="category" class="sr">Filter kategori</label>
+          <select id="category"><option value="">Semua kategori</option></select>
+        </div>
+      </div>
+      <div id="alat" class="grid" aria-busy="true"></div>
+    </section>
+
+    <section aria-labelledby="loan-h">
+      <h2 id="loan-h">Peminjaman saya</h2>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr">Riwayat peminjaman alat</caption>
+          <thead>
+            <tr>
+              <th scope="col">Alat</th>
+              <th scope="col">Tanggal pinjam</th>
+              <th scope="col">Batas kembali</th>
+              <th scope="col">Status</th>
+              <th scope="col">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="loans"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <form id="loan-form" novalidate>
+      <h3 id="dlg-title"></h3>
+      <label for="due">Tanggal kembali</label>
+      <input type="date" id="due" required>
+      <p class="err" id="due-err" role="alert"></p>
+      <label for="notes">Keperluan (boleh dikosongkan)</label>
+      <textarea id="notes" maxlength="200" rows="3"></textarea>
+      <div class="actions">
+        <button type="button" id="cancel" class="ghost">Batal</button>
+        <button type="submit">Pinjam alat</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
