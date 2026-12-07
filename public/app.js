@@ -1,10 +1,12 @@
 const $ = (selector) => document.querySelector(selector);
-const state = { users: [], userId: null, items: [], picked: null };
+const state = { users: [], userId: null, items: [], picked: null, editingItem: null };
+
+const isAdmin = () =>
+  state.users.find((u) => u.user_id === state.userId)?.role === "admin";
 
 const localDate = (d = new Date()) =>
   new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-// Membuat elemen DOM dengan textContent (bukan innerHTML) supaya data tidak bisa menyisipkan HTML/script
 function el(tag, props = {}, ...kids) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
@@ -45,6 +47,14 @@ async function loadUsers() {
     )
   );
   state.userId = Number(select.value);
+  syncAdminUI();
+}
+
+function syncAdminUI() {
+  const admin = isAdmin();
+  $("#btn-add-item").hidden = !admin;
+  $("#th-borrower").hidden = !admin;
+  $("#loan-h").textContent = admin ? "Semua peminjaman lab" : "Peminjaman saya";
 }
 
 async function loadItems() {
@@ -61,7 +71,8 @@ async function loadItems() {
 }
 
 async function loadLoans() {
-  const loans = await api(`/loans?user_id=${state.userId}`);
+  const endpoint = isAdmin() ? "/loans" : `/loans?user_id=${state.userId}`;
+  const loans = await api(endpoint);
   renderLoans(loans);
 }
 
@@ -72,6 +83,7 @@ function renderItems() {
   const box = $("#alat");
   const category = $("#category").value;
   const list = state.items.filter((i) => !category || i.category === category);
+  const admin = isAdmin();
   box.replaceChildren();
   box.setAttribute("aria-busy", "false");
 
@@ -86,8 +98,21 @@ function renderItems() {
       item.image_url && item.image_url.startsWith("https://")
         ? el("img", { src: item.image_url, alt: `Foto ${item.name}`, loading: "lazy" })
         : el("div", { class: "ph", "aria-hidden": "true" }, item.name.charAt(0));
-    const button = el("button", { type: "button", onclick: () => openDialog(item) }, "Pinjam");
-    if (soldOut) button.disabled = true;
+
+    const borrowBtn = el("button", { type: "button", onclick: () => openDialog(item) }, "Pinjam");
+    if (soldOut) borrowBtn.disabled = true;
+
+    const cardActions = el("div", { class: "card-actions" }, borrowBtn);
+    if (admin) {
+      cardActions.append(
+        el(
+          "div",
+          { class: "admin-row" },
+          el("button", { type: "button", class: "ghost", onclick: () => openItemDialog(item) }, "Edit"),
+          el("button", { type: "button", class: "danger", onclick: () => deleteItem(item) }, "Hapus")
+        )
+      );
+    }
 
     box.append(
       el(
@@ -102,7 +127,7 @@ function renderItems() {
           { class: soldOut ? "stock none" : "stock" },
           soldOut ? "Stok habis" : `Tersedia ${item.qty_available} dari ${item.qty_total}`
         ),
-        button
+        cardActions
       )
     );
   }
@@ -110,11 +135,20 @@ function renderItems() {
 
 function renderLoans(loans) {
   const body = $("#loans");
+  const admin = isAdmin();
   body.replaceChildren();
 
   if (!loans.length) {
     body.append(
-      el("tr", {}, el("td", { colspan: "5", class: "empty" }, "Belum ada peminjaman. Pilih alat di atas untuk mulai meminjam."))
+      el(
+        "tr",
+        {},
+        el(
+          "td",
+          { colspan: admin ? "6" : "5", class: "empty" },
+          "Belum ada peminjaman. Pilih alat di atas untuk mulai meminjam."
+        )
+      )
     );
     return;
   }
@@ -133,21 +167,20 @@ function renderLoans(loans) {
       el("button", { type: "button", class: "danger", onclick: () => deleteLoan(loan) }, "Hapus")
     );
 
-    body.append(
-      el(
-        "tr",
-        {},
-        el("td", {}, loan.items?.name || "-"),
-        el("td", {}, loan.loan_date),
-        el("td", {}, loan.due_date),
-        el("td", {}, el("span", { class: `badge ${cls}` }, label)),
-        actions
-      )
+    const cells = [el("td", {}, loan.items?.name || "-")];
+    if (admin) cells.push(el("td", {}, loan.users?.name || "-"));
+    cells.push(
+      el("td", {}, loan.loan_date),
+      el("td", {}, loan.due_date),
+      el("td", {}, el("span", { class: `badge ${cls}` }, label)),
+      actions
     );
+
+    body.append(el("tr", {}, ...cells));
   }
 }
 
-// ---------- Aksi ----------
+// ---------- Aksi Peminjaman ----------
 function openDialog(item) {
   state.picked = item;
   const due = new Date();
@@ -217,16 +250,87 @@ $("#loan-form").addEventListener("submit", async (e) => {
     await refresh();
   } catch (err) {
     error.textContent = err.message;
-    await loadItems().catch(() => {}); // stok mungkin sudah berubah
+    await loadItems().catch(() => {});
   } finally {
     if (submit) submit.disabled = false;
   }
 });
 
+// ---------- Aksi Admin (Inventaris Alat) ----------
+function openItemDialog(item = null) {
+  state.editingItem = item;
+  $("#item-dlg-title").textContent = item ? `Edit ${item.name}` : "Tambah alat baru";
+  $("#item-name").value = item ? item.name : "";
+  $("#item-category").value = item ? item.category : "";
+  $("#item-location").value = item ? item.location || "" : "";
+  $("#item-qty").value = item ? item.qty_total : 1;
+  $("#item-image").value = item ? item.image_url || "" : "";
+  $("#item-err").textContent = "";
+  $("#item-dlg").showModal();
+}
+
+async function deleteItem(item) {
+  if (!confirm(`Hapus alat "${item.name}" dari inventaris?`)) return;
+  try {
+    await api(`/items/${item.item_id}`, { method: "DELETE" });
+    toast(`${item.name} berhasil dihapus.`);
+    await loadItems();
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+
+$("#item-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const error = $("#item-err");
+  error.textContent = "";
+
+  const payload = {
+    name: $("#item-name").value.trim(),
+    category: $("#item-category").value.trim(),
+    location: $("#item-location").value.trim() || "Lab",
+    qty_total: Number($("#item-qty").value),
+    image_url: $("#item-image").value.trim() || null,
+  };
+
+  if (!payload.name || !payload.category) {
+    error.textContent = "Nama dan kategori alat wajib diisi.";
+    return;
+  }
+
+  const submit = e.submitter;
+  if (submit) submit.disabled = true;
+  try {
+    if (state.editingItem) {
+      await api(`/items/${state.editingItem.item_id}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+      toast(`${payload.name} berhasil diperbarui.`);
+    } else {
+      await api("/items", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      toast(`${payload.name} berhasil ditambahkan.`);
+    }
+    $("#item-dlg").close();
+    await loadItems();
+  } catch (err) {
+    error.textContent = err.message;
+  } finally {
+    if (submit) submit.disabled = false;
+  }
+});
+
+$("#btn-add-item").addEventListener("click", () => openItemDialog(null));
+$("#item-cancel").addEventListener("click", () => $("#item-dlg").close());
 $("#cancel").addEventListener("click", () => $("#dlg").close());
 $("#category").addEventListener("change", renderItems);
 $("#user").addEventListener("change", async (e) => {
   state.userId = Number(e.target.value);
+  syncAdminUI();
+  renderItems();
   try {
     await loadLoans();
   } catch (err) {
