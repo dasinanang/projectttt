@@ -51,6 +51,11 @@ select, input, textarea {
   border: 1px solid #8a9ba3; border-radius: 6px; padding: .5rem .6rem; min-height: 44px;
 }
 textarea { width: 100%; resize: vertical; }
+.who select,
+.who select option {
+  color: var(--ink);
+  background: var(--surface);
+}
 
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .card {
