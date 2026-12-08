@@ -163,10 +163,12 @@ function renderLoans(loans) {
     if (loan.status === "borrowed") {
       actions.append(el("button", { type: "button", onclick: () => returnLoan(loan) }, "Kembalikan"));
     }
+    if (admin) {
     actions.append(
       el("button", { type: "button", class: "danger", onclick: () => deleteLoan(loan) }, "Hapus")
-    );
-
+      );
+    }
+    
     const cells = [el("td", {}, loan.items?.name || "-")];
     if (admin) cells.push(el("td", {}, loan.users?.name || "-"));
     cells.push(
