@@ -168,6 +168,7 @@ function renderLoans(loans) {
       el("button", { type: "button", class: "danger", onclick: () => deleteLoan(loan) }, "Hapus")
       );
     }
+    if (!actions.childNodes.length) actions.textContent = "-";
     
     const cells = [el("td", {}, loan.items?.name || "-")];
     if (admin) cells.push(el("td", {}, loan.users?.name || "-"));
